@@ -8,7 +8,7 @@ const REPO_URL = 'https://github.com/jellyrock/shared-ui.git';
 // bumps it through .github/workflows/shared-ui-bump.yml (README: shared-ui updates);
 // Renovate (renovate.json customManager) is the fallback.
 // renovate: datasource=github-tags depName=jellyrock/shared-ui
-const SHARED_UI_REF = 'v1.2.1';
+const SHARED_UI_REF = 'v1.3.0';
 
 /**
  * Copy or symlink the JellyRock shared-ui (header, footer, tokens, nav data, and
