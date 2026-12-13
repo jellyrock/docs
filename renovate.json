@@ -12,7 +12,7 @@
 		},
 		{
 			"customType": "regex",
-			"description": "Track the pinned shared-ui release that shared/fetch-shared-ui.mjs clones at build time. It follows the org preset like any dependency: patch and minor automerge after their soak once CI (including the browser tests) is green; majors wait for review.",
+			"description": "Track the pinned shared-ui release that shared/fetch-shared-ui.mjs clones at build time. Bumps normally arrive from .github/workflows/shared-ui-bump.yml (triggered by every shared-ui release, with screenshots refreshed); Renovate is the safety net, see the jellyrock/shared-ui package rule.",
 			"managerFilePatterns": ["/^shared/fetch-shared-ui\\.mjs$/"],
 			"matchStrings": [
 				"datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\s*const SHARED_UI_REF = '(?<currentValue>[^']+)'"
@@ -30,6 +30,13 @@
 			"description": "TypeScript 7 is held back (#42): typescript-eslint (8.72.0, the latest on 2026-10-23) accepts typescript >=4.8.4 <6.1.0 and @astrojs/check (0.9.12) accepts ^5 || ^6, so npm can't install 7 beside them. Renovate offers 6.x instead. Same rule as jellyrock.app. Remove this rule once both accept 7 (check: npm view typescript-eslint peerDependencies; npm view @astrojs/check peerDependencies).",
 			"matchPackageNames": ["typescript"],
 			"allowedVersions": "<7.0.0"
+		},
+		{
+			"description": "Safety net for shared-ui: the shared-ui-bump workflow opens the bump PR within minutes of a release. Renovate only opens a PR if that has not landed within 3 days (internalChecksFilter strict: no PR while the release is younger than minimumReleaseAge), and never automerges it, because a shared-ui change usually changes screenshots that need refreshing (scripts/shared-ui-bump.sh does that).",
+			"matchPackageNames": ["jellyrock/shared-ui"],
+			"minimumReleaseAge": "3 days",
+			"internalChecksFilter": "strict",
+			"automerge": false
 		}
 	]
 }

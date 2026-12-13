@@ -151,6 +151,26 @@ to go back to the clone-from-GitHub default.
 > referencing shared-ui commits that aren't pushed yet. Always push
 > `shared-ui` before pushing the consumer sites that depend on the change.
 
+### shared-ui updates
+
+A shared-ui release reaches both docs sites through a pull request that opens
+by itself, with the screenshots already refreshed:
+
+```
+shared-ui release.yml: tags vX.Y.Z, then notifies this repo
+        │
+.github/workflows/shared-ui-bump.yml → scripts/shared-ui-bump.sh:
+   bumps SHARED_UI_REF, regenerates the screenshots, opens "update shared-ui to vX.Y.Z"
+```
+
+Compare the old and new PNGs in the PR's **Files changed** tab and merge it.
+To retry or catch up on a release: Actions → **shared-ui bump** → Run workflow,
+or locally `scripts/shared-ui-bump.sh vX.Y.Z --dry-run`. Renovate is the
+fallback if no bump PR has landed three days after a release.
+
+`SHARED_UI_FROM_RELEASE=1` makes a build use the pinned release even when
+`../shared-ui` exists. The script sets it.
+
 ## Updating content
 
 ### Writing pages (the common case)
@@ -321,7 +341,8 @@ from the upstream markdown: fix it in jellyrock/jellyrock.
 theme change that changes how the pages look), the screenshot tests go red as
 intended. Check the diff is what you meant, run
 `npm run build && npm run test:visual:update`, and commit the updated PNGs in
-the same PR.
+the same PR. shared-ui releases refresh them for you; see
+[shared-ui updates](#shared-ui-updates).
 
 Screenshots only match inside the Playwright image, because fonts render
 differently between machines, which is why those commands run through Docker

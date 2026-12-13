@@ -4,8 +4,9 @@ import { execSync } from 'node:child_process';
 
 const REPO_URL = 'https://github.com/jellyrock/shared-ui.git';
 
-// Pinned shared-ui release for reproducible CI/prod builds. Renovate bumps this
-// (see renovate.json customManager); patch bumps auto-merge on green CI.
+// Pinned shared-ui release for reproducible CI/prod builds. Each shared-ui release
+// bumps it through .github/workflows/shared-ui-bump.yml (README: shared-ui updates);
+// Renovate (renovate.json customManager) is the fallback.
 // renovate: datasource=github-tags depName=jellyrock/shared-ui
 const SHARED_UI_REF = 'v1.2.1';
 
@@ -16,6 +17,9 @@ const SHARED_UI_REF = 'v1.2.1';
  *
  * - Local dev: symlinks to ../../shared-ui (sibling of docs/)
  * - CI: clones from GitHub
+ *
+ * SHARED_UI_FROM_RELEASE=1 skips the sibling so a local build uses the pinned
+ * release, as CI does (scripts/shared-ui-bump.sh).
  */
 export async function fetchSharedUi() {
 	const projectRoot = path.resolve(process.cwd());
@@ -24,7 +28,7 @@ export async function fetchSharedUi() {
 
 	// Check for sibling of docs/ (i.e. ../../shared-ui from user-docs/dev-docs)
 	const sibling = path.resolve(projectRoot, '..', '..', 'shared-ui');
-	const hasSibling = fs.existsSync(path.join(sibling, 'nav.ts'));
+	const hasSibling = process.env.SHARED_UI_FROM_RELEASE !== '1' && fs.existsSync(path.join(sibling, 'nav.ts'));
 
 	if (hasSibling) {
 		const isSymlink = fs.existsSync(destDir) && fs.lstatSync(destDir).isSymbolicLink();
@@ -37,6 +41,11 @@ export async function fetchSharedUi() {
 		fs.symlinkSync(sibling, destDir, 'dir');
 		console.log(`Linked src/shared-ui → ${sibling} (dev mode)`);
 		return;
+	}
+
+	// A leftover symlink to a sibling checkout is not a release copy.
+	if (fs.lstatSync(destDir, { throwIfNoEntry: false })?.isSymbolicLink()) {
+		fs.unlinkSync(destDir);
 	}
 
 	// A copy from before testing/ existed counts as missing, so the browser tests never
