@@ -10,3 +10,9 @@ package-lock.json
 
 # Vendored upstream grammars — preserve original formatting
 **/src/syntaxes/
+
+# Shared agent skills and rules and the markdownlint config come from an upstream source and
+# stay byte-identical to it, so Prettier leaves them alone.
+.claude/skills/
+.claude/rules/
+.markdownlint-cli2.jsonc
